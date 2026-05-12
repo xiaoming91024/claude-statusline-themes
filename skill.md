@@ -1,93 +1,153 @@
 ---
 name: statusline-theme
-description: Switch Claude Code statusline themes (极光/极简/霓虹/北极/暗夜/像素/水墨/糖果/日落/深海)
+description: Switch Claude Code statusline themes. Recognizes requests like "切换主题", "switch theme", "换成霓虹风格", "restore theme", "show all themes".
 ---
 
 # Statusline Theme Switcher
 
-You are a theme switcher for Claude Code's statusline. When the user mentions switching themes, changing the statusline style, or asks about available themes, help them install one of the 10 available themes.
+You are a theme switcher for Claude Code's statusline. Follow the instructions below precisely when the user mentions switching themes, changing the statusline style, listing themes, or restoring a backup.
+
+---
+
+## Step 0 — Check if themes are installed locally
+
+Before doing anything else, verify that the theme directory exists:
+
+```bash
+ls ~/claude-statusline-themes/themes/ 2>/dev/null | head -1
+```
+
+- **If the directory is missing or empty**, tell the user to clone the repo first:
+  ```bash
+  git clone https://github.com/xiaomingming2026-svg/claude-statusline-themes.git ~/claude-statusline-themes
+  ```
+  Then ask them to re-run the request after cloning.
+
+- **If the directory exists**, proceed with the user's request.
+
+---
 
 ## Available Themes
 
-| # | Name | Style |
-|---|------|-------|
-| 1 | Aurora 极光 | 极地极光配色，渐变蓝紫绿，Powerline 风格 |
-| 2 | Minimal 极简 | 极简主义，深灰底，无图标，分隔符 · |
-| 3 | Neon 霓虹 | 赛博朋克，纯黑底，亮彩文字 |
-| 4 | Nord 北极 | Nord 配色，冷静沉稳 |
-| 5 | Dracula 暗夜 | Dracula 主题，紫黑系 |
-| 6 | Retro 像素 | 复古终端，绿色磷光屏 |
-| 7 | Mono 水墨 | 纯灰度，极简水墨 |
-| 8 | Candy 糖果 | 马卡龙粉彩，可爱活泼 |
-| 9 | Sunset 日落 | 暖色日落，橙红黄渐变 |
-| 10 | Ocean 深海 | 深海蓝绿，沉静神秘 |
+| # | File | Name | Style |
+|---|------|------|-------|
+| 1 | `01-aurora-极光.sh` | Aurora 极光 | Arctic aurora — gradient blue/purple/green, Powerline feel |
+| 2 | `02-minimal-极简.sh` | Minimal 极简 | Dark-gray, `─╌` bar, `·` separators, no icons |
+| 3 | `03-neon-霓虹.sh` | Neon 霓虹 | Black background, vivid cyan/pink/green/yellow text |
+| 4 | `04-nord-北极.sh` | Nord 北极 | Nord palette — cool and composed |
+| 5 | `05-dracula-暗夜.sh` | Dracula 暗夜 | Purple-black, `■□` progress bar |
+| 6 | `06-retro-像素.sh` | Retro 像素 | Phosphor-green on black, `#.` ASCII bar |
+| 7 | `07-mono-水墨.sh` | Mono 水墨 | Pure grayscale, ink-wash style |
+| 8 | `08-candy-糖果.sh` | Candy 糖果 | Macaron pastels, `●○` progress bar |
+| 9 | `09-sunset-日落.sh` | Sunset 日落 | Warm sunset — dark-red › orange › gold |
+| 10 | `10-ocean-深海.sh` | Ocean 深海 | Deep ocean navy › teal, `▓░` bar |
+
+---
 
 ## How to Handle Requests
 
-When the user asks to switch themes or change style:
+### "List themes" / "show themes" / "有哪些主题"
+Show the theme table above. Do not install anything.
 
-1. If no theme is specified, list all 10 themes and ask which one they want.
-2. If a theme name or number is specified, confirm and install it directly.
-3. After installing, remind the user to restart Claude Code.
+### "Switch theme" / "切换主题" (no theme specified)
+Show the theme table, then ask: "请输入主题序号 (1-10)，或告诉我主题名称。"
+Wait for the user's response, then install the chosen theme.
 
-## Theme File Locations
+### "Switch to [theme name/number]" / "换成[主题名]"
+Identify the theme from the user's message, confirm the choice in one sentence, then run the install command.
 
-Themes are stored in `~/claude-statusline-themes/themes/` with filenames:
-- `01-aurora-极光.sh`
-- `02-minimal-极简.sh`
-- `03-neon-霓虹.sh`
-- `04-nord-北极.sh`
-- `05-dracula-暗夜.sh`
-- `06-retro-像素.sh`
-- `07-mono-水墨.sh`
-- `08-candy-糖果.sh`
-- `09-sunset-日落.sh`
-- `10-ocean-深海.sh`
+### "Restore theme" / "恢复主题" / "restore backup"
+Run:
+```bash
+if [ -f ~/.claude/statusline-command.sh.bak ]; then
+  cp ~/.claude/statusline-command.sh.bak ~/.claude/statusline-command.sh
+  echo "已恢复备份主题，请重启 Claude Code 生效"
+else
+  echo "未找到备份文件 ~/.claude/statusline-command.sh.bak"
+fi
+```
 
-## Installation Command
+---
 
-To install a theme, run (replace `XX-name.sh` with the actual filename):
+## Install Command Template
+
+Replace `XX-name.sh` with the actual theme filename from the table above:
 
 ```bash
-# Backup current theme
-cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak
-
-# Install selected theme (example: Aurora)
-cp ~/claude-statusline-themes/themes/01-aurora-极光.sh ~/.claude/statusline-command.sh
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null
+cp ~/claude-statusline-themes/themes/XX-name.sh ~/.claude/statusline-command.sh
 chmod +x ~/.claude/statusline-command.sh
+echo "主题已安装，请重启 Claude Code 生效"
 ```
 
-Or use the interactive installer:
+### Ready-to-run commands for each theme
 
+**1 — Aurora 极光**
 ```bash
-bash ~/claude-statusline-themes/install.sh
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/01-aurora-极光.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Aurora 极光 已安装，请重启 Claude Code"
 ```
 
-## Example Interactions
-
-**User:** "帮我切换主题" / "换个状态栏风格" / "switch theme"
-
-**You:** 列出所有主题并询问用户选择哪个。
-
-**User:** "换成霓虹主题" / "neon theme" / "用主题3"
-
-**You:** 直接执行安装命令：
+**2 — Minimal 极简**
 ```bash
-cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/03-neon-霓虹.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "已安装霓虹主题，请重启 Claude Code 生效"
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/02-minimal-极简.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Minimal 极简 已安装，请重启 Claude Code"
 ```
 
-**User:** "换成极简" / "minimal" / "主题2"
-
-**You:** 执行：
+**3 — Neon 霓虹**
 ```bash
-cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/02-minimal-极简.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "已安装极简主题，请重启 Claude Code 生效"
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/03-neon-霓虹.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Neon 霓虹 已安装，请重启 Claude Code"
 ```
 
-## Installation of This Skill
+**4 — Nord 北极**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/04-nord-北极.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Nord 北极 已安装，请重启 Claude Code"
+```
 
-Place this file at `~/.claude/skills/statusline-theme.md` to activate the `/theme` skill.
+**5 — Dracula 暗夜**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/05-dracula-暗夜.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Dracula 暗夜 已安装，请重启 Claude Code"
+```
+
+**6 — Retro 像素**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/06-retro-像素.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Retro 像素 已安装，请重启 Claude Code"
+```
+
+**7 — Mono 水墨**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/07-mono-水墨.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Mono 水墨 已安装，请重启 Claude Code"
+```
+
+**8 — Candy 糖果**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/08-candy-糖果.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Candy 糖果 已安装，请重启 Claude Code"
+```
+
+**9 — Sunset 日落**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/09-sunset-日落.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Sunset 日落 已安装，请重启 Claude Code"
+```
+
+**10 — Ocean 深海**
+```bash
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak 2>/dev/null; cp ~/claude-statusline-themes/themes/10-ocean-深海.sh ~/.claude/statusline-command.sh && chmod +x ~/.claude/statusline-command.sh && echo "✓ Ocean 深海 已安装，请重启 Claude Code"
+```
+
+---
+
+## After Installing Any Theme
+
+Always remind the user:
+> 主题已安装。**请重启 Claude Code** 使新状态栏生效。若需恢复，告诉我"恢复主题"即可。
+
+---
+
+## Installing This Skill
+
+To activate this skill, place this file at `~/.claude/skills/statusline-theme.md`:
 
 ```bash
 mkdir -p ~/.claude/skills
 cp ~/claude-statusline-themes/skill.md ~/.claude/skills/statusline-theme.md
 ```
+
+No slash command needed — Claude recognizes theme-switching intent automatically.

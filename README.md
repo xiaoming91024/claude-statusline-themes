@@ -1,45 +1,90 @@
 # Claude Code Statusline Themes
 
-10 hand-crafted statusline themes for [Claude Code](https://claude.ai/code). Each theme is a fully self-contained bash script that replaces `~/.claude/statusline-command.sh`.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-blue)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-statusline-blueviolet)
 
-The statusline displays: **context window progress bar** / **token usage** / **model name** / **username** — right-aligned in your terminal.
-
----
-
-## Themes
-
-| # | Name | Style |
-|---|------|-------|
-| 1 | **Aurora** 极光 | Arctic aurora colors — gradient blue/purple/green, Powerline-style |
-| 2 | **Minimal** 极简 | Minimalist dark-gray background, no icons, `·` separators |
-| 3 | **Neon** 霓虹 | Cyberpunk pure-black background with vivid neon text |
-| 4 | **Nord** 北极 | Nord color palette — calm and composed |
-| 5 | **Dracula** 暗夜 | Dracula theme — purple-black palette |
-| 6 | **Retro** 像素 | Classic terminal phosphor-green on black, `#.` progress bar |
-| 7 | **Mono** 水墨 | Pure grayscale, ink-wash minimalism |
-| 8 | **Candy** 糖果 | Macaron pastel colors, playful and cute |
-| 9 | **Sunset** 日落 | Warm sunset tones — orange, red, golden |
-| 10 | **Ocean** 深海 | Deep ocean blue-green, calm and mysterious |
+10 hand-crafted statusline themes for [Claude Code](https://claude.ai/code). Each theme is a self-contained bash script that replaces `~/.claude/statusline-command.sh`. The statusline displays — right-aligned — a **context window progress bar**, **token usage**, **model name**, and **username**.
 
 ---
 
-## Preview
+## Table of Contents
 
-Each theme renders a right-aligned statusline like this (style varies by theme):
+- [What Is a Claude Code Statusline?](#what-is-a-claude-code-statusline)
+- [Prerequisites](#prerequisites)
+- [Theme Gallery](#theme-gallery)
+- [Quick Install](#quick-install)
+- [Manual Install](#manual-install)
+- [Skill Install](#skill-install--theme-command)
+- [Uninstall / Restore](#uninstall--restore)
+- [Requirements](#requirements)
+- [License](#license)
+
+---
+
+## What Is a Claude Code Statusline?
+
+Claude Code can display a custom status bar at the bottom of your terminal via a shell command. You configure it in `~/.claude/settings.json`:
+
+```json
+{
+  "statusCommand": "bash ~/.claude/statusline-command.sh"
+}
+```
+
+Claude Code pipes session data (model, token counts, context usage) as JSON to the command's stdin. The script reads that data and prints a styled, right-aligned status line.
+
+This repo provides 10 ready-to-use theme scripts for that status line.
+
+---
+
+## Prerequisites
+
+1. **Claude Code** installed and running.
+2. **Statusline configured** — add the following to `~/.claude/settings.json`:
+   ```json
+   {
+     "statusCommand": "bash ~/.claude/statusline-command.sh"
+   }
+   ```
+3. **jq** — `brew install jq` (macOS) or `apt install jq` (Linux).
+4. **bc** — pre-installed on macOS/Linux.
+5. A terminal with **256-color support** (all modern terminals qualify).
+6. **Nerd Fonts** (optional) — themes 1, 4, 5, 9, 10 use Nerd Font glyphs. Install from [nerdfonts.com](https://www.nerdfonts.com/) and set your terminal to use a Nerd Font. ASCII fallbacks work without them.
+
+---
+
+## Theme Gallery
+
+All themes render a right-aligned status line. Colors are ANSI — they look best in a real terminal.
+
+| # | Name | EN / CN | Style |
+|---|------|---------|-------|
+| 01 | **Aurora** | 极光 | Arctic aurora — gradient blue › purple › green, Powerline feel |
+| 02 | **Minimal** | 极简 | Dark-gray segments, `─╌` progress bar, `·` separators, no icons |
+| 03 | **Neon** | 霓虹 | Pure black background, vivid cyan / pink / green / yellow text |
+| 04 | **Nord** | 北极 | Nord color palette — cool and composed |
+| 05 | **Dracula** | 暗夜 | Dracula purple-black, `■□` progress bar |
+| 06 | **Retro** | 像素 | Phosphor-green on black, `#.` ASCII progress bar |
+| 07 | **Mono** | 水墨 | Pure grayscale, ink-wash minimalism |
+| 08 | **Candy** | 糖果 | Macaron pastels on black text, `●○` progress bar |
+| 09 | **Sunset** | 日落 | Warm sunset — dark-red › orange › gold |
+| 10 | **Ocean** | 深海 | Deep ocean navy › teal, `▓░` progress bar |
+
+**ASCII preview** (actual colors render in terminal):
 
 ```
-[Aurora]   ████████░░  23%   ↑12.3k ↓2.1k    󰧑 Sonnet4.6     xiaoming
+[Aurora]   ctx:[████████░░  81%]  ↑12.3k ↓2.1k   󰧑 Sonnet4.6    xiaoming
 [Minimal]  [────────╌╌  23%] · ↑12.3k ↓2.1k · Sonnet4.6 · xiaoming
-[Neon]     ~ctx:[▓▓▓░░░░░░░  23%] │ ↑12.3k ↓2.1k │ Sonnet4.6 │ xiaoming
-[Retro]    >MEM:[###.......  23%] | ↑12.3k ↓2.1k | Sonnet4.6 | xiaoming
-[Candy]    [●●●○○○○○○○  23%]    ↑12.3k ↓2.1k   ♦ Sonnet4.6   ♥ xiaoming
+[Neon]     ~ctx:[▓▓▓▓░░░░░░  40%] │ ↑8.0k ↓1.2k │ Sonnet4.6 │ xiaoming
+[Retro]    >MEM:[####......  40%] | ↑8.0k ↓1.2k | Sonnet4.6 | xiaoming
+[Candy]    ctx:[●●●●○○○○○○  40%]  ♦ Sonnet4.6  ♥ xiaoming
+[Dracula]  ctx:(■■■■□□□□□□  40%)  ↑8.0k ↓1.2k  󰧑 Sonnet4.6   xiaoming
 ```
-
-> Screenshot placeholder: actual ANSI colors render in terminal only.
 
 ---
 
-## Quick Install (Interactive)
+## Quick Install
 
 ```bash
 git clone https://github.com/xiaomingming2026-svg/claude-statusline-themes.git ~/claude-statusline-themes
@@ -48,11 +93,12 @@ bash install.sh
 ```
 
 The installer will:
+
 1. List all 10 themes with descriptions
-2. Ask you to pick a number
-3. Back up your existing `~/.claude/statusline-command.sh` to `.bak`
-4. Install the selected theme
-5. Prompt you to restart Claude Code
+2. Ask you to pick a number (1–10)
+3. Back up your existing `~/.claude/statusline-command.sh` → `.bak`
+4. Copy the chosen theme into place
+5. Remind you to restart Claude Code
 
 ---
 
@@ -61,63 +107,82 @@ The installer will:
 Copy any theme script directly:
 
 ```bash
-# Example: install the Nord (Arctic) theme
+# Back up current statusline (optional but recommended)
+cp ~/.claude/statusline-command.sh ~/.claude/statusline-command.sh.bak
+
+# Install a theme — replace the filename with your chosen theme
 cp ~/claude-statusline-themes/themes/04-nord-北极.sh ~/.claude/statusline-command.sh
 chmod +x ~/.claude/statusline-command.sh
 ```
 
-Restart Claude Code after installing.
+Then restart Claude Code.
+
+Available filenames:
+
+```
+01-aurora-极光.sh   02-minimal-极简.sh   03-neon-霓虹.sh
+04-nord-北极.sh     05-dracula-暗夜.sh   06-retro-像素.sh
+07-mono-水墨.sh     08-candy-糖果.sh     09-sunset-日落.sh
+10-ocean-深海.sh
+```
 
 ---
 
-## Skill Install (use `/theme` command)
+## Skill Install — `/theme` command
 
-Install the skill to switch themes interactively inside Claude Code:
+Install the bundled Claude Code skill to switch themes interactively inside Claude Code itself.
+
+**Step 1 — copy the skill file:**
 
 ```bash
 mkdir -p ~/.claude/skills
 cp ~/claude-statusline-themes/skill.md ~/.claude/skills/statusline-theme.md
 ```
 
-After installing the skill, you can type things like:
-- "switch theme" — lists all themes and asks which to install
-- "switch to neon theme" — installs theme 3 (Neon) directly
-- "换成极简主题" — installs theme 2 (Minimal)
+**Step 2 — use it in Claude Code:**
+
+Just talk to Claude naturally. Examples:
+
+| What you type | What happens |
+|---|---|
+| `切换主题` / `switch theme` | Claude lists all 10 themes and asks which to install |
+| `换成霓虹主题` / `neon theme` | Claude installs theme 3 (Neon) directly |
+| `帮我用 Dracula 风格` | Claude installs theme 5 (Dracula) |
+| `恢复默认主题` / `restore theme` | Claude restores your `.bak` backup |
+| `show me all themes` | Claude shows the full theme table |
+
+No slash command needed — Claude recognizes intent from natural language.
+
+---
+
+## Uninstall / Restore
+
+To restore a backup:
+
+```bash
+cp ~/.claude/statusline-command.sh.bak ~/.claude/statusline-command.sh
+```
+
+To remove the skill:
+
+```bash
+rm ~/.claude/skills/statusline-theme.md
+```
 
 ---
 
 ## Requirements
 
-- [Claude Code](https://claude.ai/code) with statusline configured in `~/.claude/settings.json`
-- `jq` (JSON processor) — usually pre-installed or `brew install jq`
-- `bc` (basic calculator) — pre-installed on macOS/Linux
-- A terminal with 256-color support (virtually all modern terminals)
-- Nerd Fonts (recommended, for themes 1/4/5/9/10 which use Nerd Font icons)
-
----
-
-## Structure
-
-```
-claude-statusline-themes/
-├── README.md          # This file
-├── install.sh         # Interactive installer
-├── skill.md           # Claude Code skill file
-└── themes/
-    ├── 01-aurora-极光.sh
-    ├── 02-minimal-极简.sh
-    ├── 03-neon-霓虹.sh
-    ├── 04-nord-北极.sh
-    ├── 05-dracula-暗夜.sh
-    ├── 06-retro-像素.sh
-    ├── 07-mono-水墨.sh
-    ├── 08-candy-糖果.sh
-    ├── 09-sunset-日落.sh
-    └── 10-ocean-深海.sh
-```
+| Dependency | Version | Install |
+|---|---|---|
+| Claude Code | any | [claude.ai/code](https://claude.ai/code) |
+| jq | ≥ 1.6 | `brew install jq` / `apt install jq` |
+| bc | any | pre-installed |
+| 256-color terminal | — | any modern terminal |
+| Nerd Fonts | any | optional, [nerdfonts.com](https://www.nerdfonts.com/) |
 
 ---
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
