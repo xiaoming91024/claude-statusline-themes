@@ -18,6 +18,7 @@
 - [Skill Install](#skill-install--theme-command)
 - [Uninstall / Restore](#uninstall--restore)
 - [Requirements](#requirements)
+- [Platform Support](#platform-support)
 - [License](#license)
 
 ---
@@ -176,10 +177,68 @@ rm ~/.claude/skills/statusline-theme.md
 | Dependency | Version | Install |
 |---|---|---|
 | Claude Code | any | [claude.ai/code](https://claude.ai/code) |
-| jq | ≥ 1.6 | `brew install jq` / `apt install jq` |
-| bc | any | pre-installed |
+| jq | ≥ 1.6 | `brew install jq` / `apt install jq` / WSL: `sudo apt install jq` |
+| bc | any | pre-installed on macOS/Linux; WSL: `sudo apt install bc` |
 | 256-color terminal | — | any modern terminal |
 | Nerd Fonts | any | optional, [nerdfonts.com](https://www.nerdfonts.com/) |
+
+---
+
+## Platform Support
+
+| Platform | Support | Notes |
+|---|---|---|
+| macOS | ✅ Full | Works out of the box |
+| Linux | ✅ Full | Works out of the box |
+| Windows — WSL2 | ✅ Full | Recommended for Windows users (see below) |
+| Windows — Git Bash | ⚠️ Partial | `bc` often missing; ANSI colors may vary |
+| Windows — PowerShell / CMD | ❌ Not supported | No native bash runtime |
+
+### Windows via WSL2 (Recommended)
+
+WSL2 gives you a full Linux environment inside Windows. All themes work identically to Linux.
+
+**1. Install WSL2** (run in PowerShell as Administrator):
+
+```powershell
+wsl --install
+```
+
+Restart when prompted. Ubuntu is installed by default.
+
+**2. Install dependencies** (inside WSL terminal):
+
+```bash
+sudo apt update && sudo apt install -y jq bc
+```
+
+**3. Install a Nerd Font** (optional, for themes 1/4/5/9/10):
+
+Download any font from [nerdfonts.com](https://www.nerdfonts.com/), install it on Windows, then set **Windows Terminal → Settings → your WSL profile → Font face** to that font.
+
+**4. Run Claude Code inside WSL** and follow the normal install steps:
+
+```bash
+git clone https://github.com/xiaomingming2026-svg/claude-statusline-themes.git ~/claude-statusline-themes
+cd ~/claude-statusline-themes
+bash install.sh
+```
+
+### Windows via Git Bash (Limited)
+
+Git Bash includes bash but is missing `bc` by default, which breaks the token `k`-unit formatting. You can work around it:
+
+```bash
+# Install bc via MSYS2 package manager (if using Git for Windows with MSYS2)
+pacman -S bc
+
+# Or install jq manually — download the Windows binary from https://jqlang.github.io/jq/
+# and place jq.exe somewhere on your PATH
+```
+
+Themes **02-Minimal** and **07-Mono** are the most Git Bash-friendly (no Nerd Fonts, simpler bar characters).
+
+> **Tip:** Windows Terminal + WSL2 is the best terminal experience on Windows and fully supports all themes and ANSI 256 colors.
 
 ---
 
